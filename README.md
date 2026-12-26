@@ -4,7 +4,7 @@ c# Robotics_assignment_1
 
 The working report draft is [assignment-1-report.md](./assignment-1-report.md). It covers the two papers assigned to combination 20 (OpenVINS and VINS-Fusion), the required glass-corridor failure discussion, and sourced paper comparisons.
 
-The empirical section is deliberately marked incomplete: the Docker startup log supplied in the task confirms only that the ROS 2 Humble desktop container started. It does not prove that either estimator ran or provide ATE/RPE output. Before creating the submission PDF, replace all bracketed fields with your own identity, host hardware details, pinned code version, logs, measured trajectories/metrics, RViz screenshot, and screen recording. The report contains no hidden or invisible text.
+The empirical section is deliberately marked incomplete: OpenVINS was shallow-cloned and a build was attempted, but the container is currently unresponsive during a low-worker retry after the four-worker compile entered I/O wait. No estimator run or ATE/RPE output has been produced. Before creating the submission PDF, replace all bracketed fields with your own identity, host hardware details, pinned code version, verified build/run logs, measured trajectories/metrics, RViz screenshot, and screen recording. The report contains no hidden or invisible text.
 
 ### Container noted in the supplied terminal log
 
