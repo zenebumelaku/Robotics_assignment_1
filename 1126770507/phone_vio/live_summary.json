@@ -1,0 +1,34 @@
+{
+  "camera_delay_start_s" : 0.0016273255981832228,
+  "carried_frames" : 89,
+  "duration_s" : 31.243173791999652,
+  "final_fit_s" : 0.041098952293395996,
+  "first_live_scale_s" : 2.9675512080004611,
+  "frames" : 938,
+  "live_fit_max_s" : 0.085321903228759766,
+  "live_fit_median_s" : 0.022423982620239258,
+  "live_fits" : 27,
+  "located_share" : 0.89125799573560771,
+  "log" : [
+    "frame 138: orientation corrected by 0.75 deg over 4.60 s",
+    "frame 138 (4.60 s): map segment 0 started from frame 0 with 68 points",
+    "frame 449 (14.97 s): map lost, coasting",
+    "loss at frame 449: 300 tracks, 0 on map points (0 the frame before), turning 8 deg\/s",
+    "frame 566: orientation corrected by 0.41 deg over 0.50 s",
+    "frame 566 (18.87 s): map segment 1 started from frame 551 with 33 points",
+    "fit residual 0.0176 m per stencil (261 stencils)",
+    "gap 14.94-18.37 s (3.43 s) bridged by the accelerometer: moved 0.813 m, end velocity off by 2.80 m\/s (taken out)"
+  ],
+  "maps" : 2,
+  "metres_from" : "alignment",
+  "odometry_step_max_s" : 0.02191007137298584,
+  "odometry_step_median_s" : 0.00030910968780517578,
+  "path_m" : 9.5054110430930674,
+  "points" : 2321,
+  "start_to_end_m" : 1.1436368227005005,
+  "up" : [
+    -0.71567839144271728,
+    0.065260117493379607,
+    -0.69537440065529799
+  ]
+}

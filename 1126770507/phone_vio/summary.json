@@ -1,0 +1,112 @@
+{
+  "arkit" : {
+    "covered" : 0.9978678106140586,
+    "pairs" : 469,
+    "relative_error_pct" : 41.860269000669682,
+    "rmse_4dof_m" : 1.7069406810931511,
+    "rmse_m" : 1.6604510807122927,
+    "rmse_scaled_m" : 1.5787584610363885,
+    "rpg" : true,
+    "scale" : 0.64989116395489999
+  },
+  "camera_delay_estimate" : {
+    "correlation" : 0.97878094172303975,
+    "delay_s" : 0.0025741022046844109,
+    "first_half_s" : 0.0025361424834158593,
+    "pairs" : 521,
+    "second_half_s" : 0.0025822075728278498,
+    "trusted" : true
+  },
+  "camera_delay_used_s" : 0.0025741022046844109,
+  "dark_share" : 0.13006396588486141,
+  "duration_s" : 31.209830207999403,
+  "during_recording" : {
+    "frames_done_before_stop" : 1800,
+    "frames_total" : 1877,
+    "free_memory_lowest_mb" : 1447.147056,
+    "half_rate_lane" : {
+      "frames" : 522,
+      "started_s_into_recording" : 2.0673534589986957,
+      "usable" : true
+    },
+    "join" : {
+      "bytes" : 37609555,
+      "checked" : true,
+      "frames" : 1877,
+      "kept_pieces" : false,
+      "pieces" : 16,
+      "s" : 1.0023387083328998
+    },
+    "low_power_mode" : false,
+    "pauses" : {
+      "count" : 0,
+      "reasons" : {
+
+      },
+      "s" : 0
+    },
+    "piece_s" : 2,
+    "pieces" : 16,
+    "pieces_done_before_stop" : 15,
+    "started_s_before_stop" : 31.247800958331936,
+    "stop_to_tracking_done_s" : 1.0514409166680707,
+    "thermal_highest" : "fair",
+    "tracking_s" : 21.824195291665092,
+    "used" : true
+  },
+  "frames" : 469,
+  "located_share" : 1,
+  "log" : [
+    "frame 69: orientation corrected by 0.82 deg over 4.60 s",
+    "frame 69 (4.60 s): map segment 0 started from frame 0 with 132 points",
+    "frame 262 (17.47 s): map lost, coasting",
+    "loss at frame 262: 209 tracks, 0 on map points (0 the frame before), turning 18 deg\/s",
+    "frame 263 (17.54 s): map segment 1 started from frame 253 with 28 points",
+    "low angle used in 45 frames",
+    "position held in 49 frames",
+    "mesh depth: 3366 provisional points, 1709 triangulated later, 195 dropped",
+    "local map: 453 frames searched, 67.5 points looked for and 0.33 found per frame (0.5 % of those looked for), in 89 frames at least one; 0 frames failed by their tracks had some; 0 tracks took a point's id; 183 matches refused by their pixels",
+    "local map: search median 1.52 ms, p95 2.76 ms per frame; 67 keyframes described, median 3.94 ms",
+    "local map: a tracked point's descriptor at two keyframes differs by 34 bits (median), 74 (p90), 75 % within 50",
+    "local map: points found sit 3.19 px (median), 8.89 px (p90) from where the located frame puts them",
+    "local map: 0 frames located only with the points found; the lost map looked for in 0 frames (0 points looked for, 0 found), found again 0 times",
+    "joining maps: tried at 20 keyframes, 0 joins found, 0 applied, 0 points found twice; candidates 0, keyframes with points 20, candidates with points 0, most matches 0, with enough 0, most agreeing 0",
+    "relocalisation: 67 keyframes in the database, 1 frames tried, 1 with candidates, 0 with enough matches, 0 relocalised; median 3.2 ms",
+    "fit residual 0.0178 m per stencil (341 stencils)",
+    "lever arm 0.061 0.016 -0.041 m (7.5 cm)",
+    "gap 16.81-16.87 s (0.07 s) bridged by the accelerometer: moved 0.009 m, end velocity off by 0.23 m\/s (taken out)",
+    "lever arm estimated: 0.061 0.016 -0.041 m (7.5 cm), accelerometer moved to the camera centre for the whole fit",
+    "whole fit, round 0: 2301 points, 29429 observations; error 172756 -> 78821 in 14 iterations; bias accel 0.110 0.241 -0.047 gyro -0.0102 -0.0056 0.0040; IMU part 51177 -> 1157 (173 factors); matrix 3 MB; 1 s",
+    "whole fit, round 1: 2416 points, 32418 observations; error 104609 -> 91013 in 13 iterations; bias accel 0.067 0.182 0.025 gyro -0.0091 -0.0045 0.0028; IMU part 12764 -> 2784 (173 factors); matrix 3 MB; 1 s",
+    "whole fit, round 2: 2445 points, 32710 observations; error 120277 -> 99225 in 13 iterations; bias accel 0.046 0.089 0.055 gyro -0.0086 -0.0027 0.0024; IMU part 24669 -> 3684 (173 factors); matrix 3 MB; 2 s",
+    "whole fit, round 3: 2446 points, 32707 observations; error 104181 -> 98830 in 11 iterations; bias accel 0.046 0.088 0.056 gyro -0.0086 -0.0027 0.0024; IMU part 3684 -> 3668 (173 factors); matrix 3 MB; 3 s",
+    "whole fit, misfit after the fit: sigma 0.7421 px (from the median), rms 1.3008 px, picture error per observation 5.6847, 32707 observations, 2446 points",
+    "whole fit: 174 frames of 522, 2446 points, 32707 observations, 3.1 s; bias accel 0.046 0.088 0.056 m\/s^2, gyro -0.0086 -0.0027 0.0024 rad\/s",
+    "loop 2.67 s -> 33.08 s: 54 of 70 matches fit; B from A by the odometry 0.388 m, by the points 0.202 m; drift 0.257 m, turn 0.07 deg",
+    "loop 2.67 s -> 33.61 s: 84 of 98 matches fit; B from A by the odometry 0.327 m, by the points 0.099 m; drift 0.262 m, turn 0.43 deg",
+    "loop 2.67 s -> 34.14 s: 29 of 47 matches fit; B from A by the odometry 0.316 m, by the points 0.099 m; drift 0.270 m, turn 0.69 deg",
+    "loop 0.00 s -> 34.68 s: 19 of 36 matches fit; B from A by the odometry 0.336 m, by the points 0.159 m; drift 0.281 m, turn 1.17 deg",
+    "loop closing: 66 described frames, 18 pairs compared, 4 places recognised (too few points with a place 0, too few matches 2, too few fitting 6, orientation off 0, too far 0; matches per pair median 34.0 largest 98.0, fitting at first median 28.5)",
+    "whole fit, round 0: 2445 points, 32871 observations; error 1696806 -> 107271 in 13 iterations; bias accel 0.052 0.113 0.046 gyro -0.0087 -0.0032 0.0025; IMU part 1439242 -> 4883 (173 factors); matrix 4 MB; 1 s",
+    "whole fit, round 1: 2443 points, 32902 observations; error 114494 -> 107816 in 12 iterations; bias accel 0.052 0.112 0.046 gyro -0.0087 -0.0032 0.0025; IMU part 4883 -> 4839 (173 factors); matrix 4 MB; 2 s",
+    "whole fit, misfit after the fit: sigma 0.7545 px (from the median), rms 1.3311 px, picture error per observation 6.1289, 32902 observations, 2443 points",
+    "whole fit: 4 places seen again went in as their points",
+    "whole fit: 174 frames of 522, 2443 points, 32902 observations, 1.6 s; bias accel 0.052 0.112 0.046 m\/s^2, gyro -0.0087 -0.0032 0.0025 rad\/s",
+    "whole fit: drift between the visits median 0.266 m; after the second fit the two visits are off from what the pictures found by median 0.014 m, largest 0.023 m"
+  ],
+  "loop_closing" : true,
+  "loops" : 4,
+  "maps" : 2,
+  "metres_from" : "alignment",
+  "path_m" : 9.8345892866886562,
+  "points" : 2443,
+  "preroll_s" : 3.5345107079992886,
+  "rates" : "100 % of the recording dim: every second picture",
+  "start_to_end_m" : 0.22667109966278076,
+  "total_s" : 9.5313520431518555,
+  "up" : [
+    0,
+    0,
+    1
+  ]
+}

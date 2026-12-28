@@ -1,4 +1,4 @@
-Odometry assignment, report version 2
+Odometry assignment, report version 2.
 
 # Odometry Assignment: OpenVINS and VINS-Fusion
 
@@ -6,12 +6,12 @@ Odometry assignment, report version 2
 **Student:** Zenebu Melaku  
 **Student ID:** UGR/6058/16  
 **Date:** 28 December 2026  
-**Deliverable status:** Report, reproducibility details, measured results, plots, and full-sequence RViz recording are included.  
+**Deliverable status:** Report, reproducibility details, measured results, plots, and full-sequence EuRoC RViz recording are included. A separate phone-native handheld capture and its PhoneVIO outputs are documented as supplemental evidence in Appendix A; they are not an OpenVINS/RViz run.  
 **Experimental outcome:** The ROS 2 pipeline was completed successfully; the local OpenVINS trajectory did not meet EuRoC accuracy expectations and is reported as a negative benchmark result.
 
 ## Abstract
 
-This report compares OpenVINS and VINS-Fusion and evaluates OpenVINS on the EuRoC MAV Vicon Room 1 01 Easy sequence. OpenVINS uses a modular MSCKF-based extended Kalman filter; VINS-Fusion combines camera and IMU measurements in sliding-window nonlinear optimization. I built OpenVINS for ROS 2 Humble, converted the official EuRoC sequence to a ROS 2 bag, completed the 145.595-second replay, captured poses, and computed ATE and one-second RPE against ground truth after rigid SE(3) alignment. The pipeline completed, but the estimated position diverged: translation ATE RMSE was 695.196 m, far beyond the sequence's meter scale. I preserve this as a negative replication result, include trajectory and RViz evidence, and compare it with published results without claiming estimator accuracy. The report also explains visual and lidar odometry, their drift sources, and a shared glass-corridor failure case.
+This report compares OpenVINS and VINS-Fusion and evaluates OpenVINS on the EuRoC MAV Vicon Room 1 01 Easy sequence. OpenVINS uses a modular MSCKF-based extended Kalman filter; VINS-Fusion combines camera and IMU measurements in sliding-window nonlinear optimization. I built OpenVINS for ROS 2 Humble, converted the official EuRoC sequence to a ROS 2 bag, completed the 145.595-second replay, captured poses, and computed ATE and one-second RPE against ground truth after rigid SE(3) alignment. The pipeline completed, but the estimated position diverged: translation ATE RMSE was 695.196 m, far beyond the sequence's meter scale. I preserve this as a negative replication result, include trajectory and RViz evidence, and compare it with published results without claiming estimator accuracy. A separate 31.2-second handheld phone recording and the app's live/offline outputs are summarized as supplemental bonus evidence; these phone-native estimates are explicitly kept separate from the ROS 2 benchmark. The report also explains visual and lidar odometry, their drift sources, and a shared glass-corridor failure case.
 
 ## 1. Introduction
 
@@ -206,10 +206,25 @@ This submission completes the engineering and reporting work required for the lo
 [7] M. Burri *et al*., “The EuRoC micro aerial vehicle datasets,” *International Journal of Robotics Research*, vol. 35, no. 10, pp. 1157–1163, 2016. [ETH ASL dataset page](https://projects.asl.ethz.ch/datasets/euroc-mav/); [official ETH Research Collection record and downloads](https://doi.org/10.3929/ethz-b-000690084).  
 [8] M. Grupp, “evo: Python package for the evaluation of odometry and SLAM,” [source repository](https://github.com/MichaelGrupp/evo).
 
-## Appendix A — Handheld camera experiment
+## Appendix A — Supplemental handheld PhoneVIO capture
 
-**Status: not included.** The bonus task requires a real closed-loop recording that starts and ends at an A4 sheet, camera calibration, RViz visualization, and a measured endpoint drift. No such recording was available for this report, so no handheld result is claimed.
+**Evidence received:** the `1126770507/` folder contains a 31.21-second RGB recording, per-frame camera/ARKit pose and intrinsics, camera settings, IMU samples, guidance logs, and PhoneVIO live/offline trajectory, map, and summary exports. The exported camera matrix is
+
+`K = [[1532.9203, 0, 967.3747], [0, 1532.9203, 716.1163], [0, 0, 1]]`
+
+The CSV also contains per-frame focal lengths and principal points. This documents the intrinsics available to the phone app; the folder does not include an independent checkerboard calibration procedure, phone model/OS details, or a ROS camera calibration file.
+
+| Export | Frames / map | Estimated path length | Start-to-end separation | Other recorded evidence |
+|---|---:|---:|---:|---|
+| PhoneVIO offline | 469 poses; 2 map segments | 9.835 m | 0.227 m | Loop closing enabled; 4 loop places recognized; summary reports 1.660 m RMSE against the phone's ARKit poses |
+| PhoneVIO live | 938 poses; 2 map segments | 9.505 m | 1.144 m | Located share 89.1%; summary reports a 3.43 s map-loss interval bridged by the accelerometer |
+
+The offline export reports map loss at about 17.47 s and a new map segment at 17.54 s; its summary later reports four recognized loop places. The live export reports map loss around 14.97 s and a new segment around 18.87 s. The smaller offline endpoint separation is consistent with its loop-closing optimization, while the live and offline runs are two outputs from the same recording—not independent repetitions or a controlled parameter sweep. The plot below presents each saved XY path in its own coordinate frame; the panels are not registered to each other.
+
+![PhoneVIO live and offline XY trajectory exports](./results/phone_vio_live_vs_offline.png)
+
+**Scope and limitations:** the 0.227 m offline value is the estimator's start-to-end separation, not ground-truth endpoint error. The `arkit` RMSE is a comparison with ARKit poses from the same phone recording, not independent motion-capture ground truth; it is therefore not reported as the assignment's ground-truth ATE/RPE. The RGB file is present, but the available exports do not independently establish that the physical path started and ended at the same A4 sheet. No handheld RViz recording or ROS/OpenVINS run is included in this folder. This is genuine supplementary handheld evidence, but it does not by itself satisfy the complete ROS/RViz closed-loop bonus workflow.
 
 ## Appendix B — Additional analysis: sensitivity study
 
-**Status: not included.** This appendix would require at least one additional measured run and an interpreted comparison of estimator behavior. That evidence was not available, so the current report limits conclusions to the single completed replay and the published paper results.
+The same recording gives a useful, though not controlled, comparison of the app's live and offline products. The live export contains 938 poses and ends 1.144 m from its starting pose after a 9.505 m path. The offline export contains 469 poses and ends 0.227 m from its starting pose after a 9.835 m path; its summary says loop closing was enabled and four loop places were recognized. The live summary reports that tracking was located for 89.1% of frames and that a 3.43 s gap was bridged inertially. This comparison is not a controlled parameter sensitivity study: both products come from one recording, the trajectories are not ground-truth referenced, and the exported app configuration does not provide a controlled parameter change. It suggests offline loop closure improves self-consistency for this recording, but does not establish absolute accuracy. Repeated runs with one changed parameter remain outstanding.
