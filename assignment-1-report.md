@@ -2,11 +2,11 @@ Odometry assignment, report version 2
 
 # Odometry Assignment: OpenVINS and VINS-Fusion
 
-**Student:** [enter name]  
-**Student ID:** [enter ID]  
+**Student:** Not supplied  
+**Student ID:** Not supplied  
 **Combination:** 20 — papers 8 and 9  
 **Date:** 26 December 2026  
-**Status:** Research-backed draft. Do not submit until the bracketed identity, hardware, code-version, run, metric, and recording fields have been replaced with your own measured evidence.
+**Status:** Research and setup report; the local estimator experiment and required visual evidence remain incomplete.
 
 ## Abstract
 
@@ -64,34 +64,40 @@ OpenVINS is selected for the replication because the upstream project documents 
 
 | Item | Recorded value |
 |---|---|
-| Host | MacBook Air; macOS 12.7.6; host reports `x86_64`. Exact CPU model, GPU model, and memory: **[capture from System Information before finalizing]**. |
+| Host | MacBook Air; macOS 12.7.6; host reports `x86_64`. CPU model, GPU model, and memory were not available to this session. |
 | Container | `tiryoh/ros2-desktop-vnc:humble`; user log shows the desktop VNC/noVNC services entered RUNNING state. ROS 2 distribution: Humble. Container uses Ubuntu Jammy as indicated by its startup notice. |
 | Docker command | `docker run --name ov -p 6080:80 --security-opt seccomp=unconfined --shm-size=1g -v ~/ov_ws:/home/ubuntu/ov_ws tiryoh/ros2-desktop-vnc:humble` |
-| Estimator | OpenVINS, repository `https://github.com/rpng/open_vins`; branch **[record]**; latest commit date in required form **[YYYY.MM.DD]**; commit SHA **[record]**. |
-| Dataset | EuRoC MAV, V1_01_easy ROS 2 bag, stereo images and IMU. Dataset source/checkout and checksum: **[record]**. |
-| Parameters | Start from `config/euroc_mav` and the OpenVINS ROS 2 tutorial. Parameters changed from the checked-out defaults: **[write `none` if none; otherwise list exact key, default, and changed value]**. |
+| Estimator | OpenVINS, shallow checkout of `https://github.com/rpng/open_vins`; checked-out commit dated `2025.11.30`, SHA `69488123ed9362dd44b6f28e7f4680abbff1442b`. Branch name was not recorded. |
+| Dataset | EuRoC MAV Vicon Room 1 archive from the official ETH Research Collection. The archive is downloading; V1_01_easy has not yet been extracted, converted to a ROS 2 bag, or run. |
+| Parameters | Planned configuration is upstream `config/euroc_mav` with no deliberate changes. No runtime parameter values have been verified because the estimator has not run. |
 
 The user's log documents two initial setup problems: (1) the first Docker invocation could not connect to the daemon; the later successful invocation shows that Docker became available and the container started, consistent with starting/connecting to Docker Desktop before retrying; (2) a shell prompt was pasted into the command, so zsh treated `zeni@Zenis-MacBook-Air` as a command; removing the prompt allowed the command to proceed. The final invocation included the image's required `--security-opt seccomp=unconfined` setting.
 
-An OpenVINS build was attempted in the container. A full-history Git clone ended with a TLS `early EOF`; a shallow clone completed. The first `rosdep install` could not locate `libceres-dev` because the package index had not yet been refreshed; `apt-get update` followed by `rosdep install` resolved that dependency. With four workers, `ov_data` and `ov_core` built (the latter emitted Eigen `-Wmaybe-uninitialized` warnings), but `ov_init`/`ov_eval` compilation entered sustained I/O wait. That build was interrupted and resumed with one worker. The resumed build and a separate Docker status query have not returned, so there is no verified full-build result yet. No estimator run or trajectory measurement has been completed.
+An OpenVINS build was attempted in the container. A full-history Git clone ended with a TLS `early EOF`; a shallow clone completed at the commit recorded above. The first `rosdep install` could not locate `libceres-dev`; refreshing the package index with `apt-get update` resolved that dependency. The initial four-worker build compiled `ov_data` and `ov_core`, then `cc1plus` was killed while compiling `ov_init` (out-of-memory). Rebuilding serially with `MAKEFLAGS=-j1` completed all three packages (`ov_core`, `ov_init`, `ov_msckf`) in 1 h 54 min. ROS 2 lists `run_subscribe_msckf` and `run_simulation` as installed executables. The build emitted deprecation warnings for older ROS 2 headers and a clock-skew warning, but completed successfully.
+
+The ROS 2 bag URL currently listed in the OpenVINS tutorial returned HTTP 404, and the legacy ETH rosbag endpoint timed out from this host. The official ETH Research Collection provides the Vicon Room 1 archive (6.04 GB); that archive is being downloaded as a fallback source. No dataset playback or trajectory measurement has yet been completed.
 
 ### 4.2 Reproduction procedure
 
-The official OpenVINS ROS 2 tutorial uses the `euroc_mav` configuration, an MSCKF subscription node, a ROS 2 EuRoC bag, and RViz [4]. Run the following in the existing `ov` container after entering it with `docker exec -it ov bash`:
+The official OpenVINS ROS 2 tutorial uses the `euroc_mav` configuration, an MSCKF subscription node, a ROS 2 EuRoC bag, and RViz [4]. The shallow source checkout is already at `/home/ubuntu/ov_ws/src/open_vins_shallow` in the existing `ov` container. After entering it with `docker exec -it ov bash`, use:
 
 ```bash
 source /opt/ros/humble/setup.bash
-mkdir -p /home/ubuntu/ov_ws/src
-cd /home/ubuntu/ov_ws/src
-git clone https://github.com/rpng/open_vins.git
 cd /home/ubuntu/ov_ws
-rosdep install --from-paths src --ignore-src -r -y
-colcon build --symlink-install
+MAKEFLAGS=-j1 colcon build --symlink-install --base-paths src/open_vins_shallow --packages-up-to ov_msckf --parallel-workers 1
 source install/setup.bash
-git -C src/open_vins log -1 --date=format:%Y.%m.%d --format='%cd %H'
+git -c safe.directory=/home/ubuntu/ov_ws/src/open_vins_shallow -C src/open_vins_shallow log -1 --date=format:%Y.%m.%d --format='%cd %H'
 ```
 
-Use the OpenVINS tutorial's ROS 2 V1_01_easy bag download and place/extract it under the workspace's dataset directory. In terminal 1, start the estimator; in terminal 2, open the RViz display configuration; in terminal 3, play the bag:
+The ROS 2 bag link listed in the tutorial was unavailable during this replication. The fallback is the official ETH Research Collection Vicon Room 1 archive. Its V1_01_easy raw sequence can be packed into a ROS 2 bag with the accompanying [conversion script](./convert_euroc_to_ros2.py), which writes the camera images and IMU samples to the exact topics in the upstream EuRoC config:
+
+```bash
+python3 /home/ubuntu/ov_ws/scripts/convert_euroc_to_ros2.py \
+  /home/ubuntu/ov_ws/datasets/V1_01_easy/mav0 \
+  /home/ubuntu/ov_ws/datasets/V1_01_easy_ros2
+```
+
+After that bag is created, in terminal 1 start the estimator; in terminal 2 open RViz; in terminal 3 play the bag:
 
 ```bash
 source /opt/ros/humble/setup.bash
@@ -102,12 +108,12 @@ ros2 launch ov_msckf subscribe.launch.py config:=euroc_mav
 ```bash
 source /opt/ros/humble/setup.bash
 source /home/ubuntu/ov_ws/install/setup.bash
-rviz2 -d /home/ubuntu/ov_ws/src/open_vins/ov_msckf/launch/display_ros2.rviz
+rviz2 -d /home/ubuntu/ov_ws/src/open_vins_shallow/ov_msckf/launch/display_ros2.rviz
 ```
 
 ```bash
 source /opt/ros/humble/setup.bash
-ros2 bag play /home/ubuntu/ov_ws/datasets/V1_01_easy
+ros2 bag play /home/ubuntu/ov_ws/datasets/V1_01_easy_ros2
 ```
 
 Before the run, inspect the bag metadata and the estimator's actual topic names. Record the `ros2 launch` output and use screen recording to show the estimator start, bag playback, and RViz trajectory. Save the estimate and ground-truth trajectory in the same timestamped format. Align the trajectories with rigid SE(3) alignment (do not scale-correct a metric VIO estimate unless the chosen evaluation protocol explicitly requires it). Record the exact evo version and commands used. Example command form, to be adjusted to the saved trajectory format:
@@ -117,7 +123,7 @@ evo_ape tum groundtruth.tum estimate.tum --align --plot --save_results results/a
 evo_rpe tum groundtruth.tum estimate.tum --align --delta 1 --delta_unit s --plot --save_results results/rpe.zip
 ```
 
-**Measured run status:** Not yet captured. ATE RMSE: **[m]**. RPE translation RMSE and rotation RMSE: **[m, deg]**. Runtime: **[s or real-time factor, measured and defined]**. RViz screenshot: **[path]**. Screen recording: **[path]**. Do not substitute paper values for these fields.
+**Measured run status:** Not run. ATE and RPE are not measured; runtime is not measured; no RViz screenshot or screen recording exists. Published paper values below are reference results only, not results from this workspace.
 
 ### 4.3 Problems, diagnoses, and fixes
 
@@ -125,26 +131,27 @@ evo_rpe tum groundtruth.tum estimate.tum --align --delta 1 --delta_unit s --plot
 |---|---|---|
 | `Cannot connect to the Docker daemon at unix:///Users/zeni/.docker/run/docker.sock` on the first attempt. | Docker CLI could not reach the local daemon. | Docker later pulled the image and started container `ov`; record how Docker Desktop/daemon was made available if this was the actual action. |
 | `zsh: command not found: zeni@Zenis-MacBook-Air` | The shell prompt was included when copying the command. | Run only the command text after `%`; the subsequent log shows the image was pulled and container processes became RUNNING. |
-| OpenVINS build/run issues | **[fill only if observed: exact symptom, diagnostic evidence, and fix]** | **[fill]** |
-| Unsolved issue | **[fill only if any; list attempts]** | **[fill]** |
+| Four-worker compiler failure | `cc1plus` was killed while compiling `StaticInitializer.cpp`; build output identified the compiler process as killed. | Rebuilt with one Make job; all three packages installed successfully. |
+| Official tutorial ROS 2 bag link unavailable | The linked Drive download returned HTTP 404; the legacy ETH bag endpoint timed out. | Switched to the official ETH Research Collection Vicon Room 1 archive. Download is in progress; the archive must still be converted to a ROS 2 bag. |
+| Experiment not run | The data archive is not yet staged as a ROS 2 bag. | After download/conversion, launch OpenVINS, play V1_01_easy, and capture the required screen and trajectory evidence. |
 
 ## 5. Results
 
 ### 5.1 RViz visualization
 
-**[Insert a genuine RViz screenshot showing the estimate on V1_01_easy. State the fixed frame, displayed trajectory topic, and whether the run completed.]** The screen recording must show this visualization while the bag is played.
+No RViz trajectory was captured because the estimator build and bag run are incomplete. The assignment's required screenshot and screen recording are outstanding.
 
 ### 5.2 ATE, RPE, and trajectory plot
 
-**[Insert the measured ground-truth/estimate overlay and the evo ATE/RPE outputs. Include the exact trajectory export topics/files, alignment mode, RPE delta/time or distance, units, and evo version.]**
+No measured trajectory overlay or evo output exists. Consequently, there are no local trajectory files, alignment settings, or evo version to report.
 
 | Run | ATE translation RMSE (m) | ATE rotation RMSE (deg) | RPE translation RMSE (m) | RPE rotation RMSE (deg) |
 |---|---:|---:|---:|---:|
-| OpenVINS, V1_01_easy, stereo + IMU | **[measured]** | **[measured]** | **[measured]** | **[measured]** |
+| OpenVINS, V1_01_easy, stereo + IMU | Not measured | Not measured | Not measured | Not measured |
 
 ### 5.3 Comparison with the paper
 
-The paper's ten-run mean stereo OpenVINS VIO result on V1_01_easy is 0.905° orientation ATE and 0.061 m position ATE [2, Table II]. My measured run is **[insert result]**. The difference is **[calculate and discuss]**. Plausible causes to test against evidence include commit/configuration differences, image/IMU timestamp handling, feature-tracking randomness, CPU/emulation speed, trajectory export and alignment choices, and the paper's use of ten runs rather than a single run. Only causes supported by the captured logs and configs should be claimed.
+The paper's ten-run mean stereo OpenVINS VIO result on V1_01_easy is 0.905° orientation ATE and 0.061 m position ATE [2, Table II]. A local comparison cannot yet be made because this workspace has no measured run. Once run, interpret any difference using recorded commit/configuration, image/IMU timestamp handling, trajectory export and alignment choices, compute environment, and the distinction between one local run and the paper's ten-run mean; do not attribute a difference without supporting evidence.
 
 ## 6. Comparison of the two methods
 
@@ -157,13 +164,13 @@ The paper's ten-run mean stereo OpenVINS VIO result on V1_01_easy is 0.905° ori
 | Runtime | Paper reports 1.9× real time for stereo VIO on Intel Xeon E3-1505M v6 @ 3.00 GHz, single-threaded; timing was not rigorously evaluated | No directly comparable EuRoC runtime/hardware figure reported in the cited paper |
 | Failure case / limitation | Runtime limited by OpenCV visual front end and SLAM-feature update; some algorithms could not run V2_03, which was excluded from the cross-method table | Stereo-only fails on aggressive V1_03 and V2_03 motion; authors attribute robustness gains to IMU-assisted tracking. Camera calibration is assumed known |
 | Parameters a user must tune | **72 top-level entries** in the upstream `config/euroc_mav/estimator_config.yaml` at review time, including operational and optional entries; not all need retuning | **32 top-level entries** in the upstream EuRoC mono-IMU YAML at review time, including topics, paths, calibration, and optional flags; not all need retuning |
-| My measured run | **[insert if performed]** | Not run unless you complete Part 6 as bonus work |
+| My measured run | Not run; local ATE/RPE unavailable | Not run unless completed separately as bonus work |
 
 For the shared V1_01_easy sequence, VINS-Fusion's published stereo result has slightly lower position ATE (0.054 m versus 0.061 m), while OpenVINS has lower orientation ATE (0.905° versus 1.073°). Over the common EuRoC set, the OpenVINS paper's stereo VIO row reports lower mean position and orientation ATE than its VINS-Fusion row. This does not establish a universal winner: the systems use different estimators and configurations, and results depend on sequence difficulty, calibration, and whether a pose-graph backend is included. The OpenVINS authors explicitly compare VIO-only output rather than VINS-Fusion's non-real-time pose-graph output, so that scope must be kept consistent [2].
 
 ## 7. Conclusion
 
-OpenVINS and VINS-Fusion both combine image geometry with high-rate IMU measurements, but their back ends differ: OpenVINS is an EKF/MSCKF platform, while VINS-Fusion optimizes a sliding-window factor graph. The published EuRoC comparison shows trade-offs on a single sequence and lower average ATE for OpenVINS in the reported stereo VIO comparison. The local ROS 2 desktop container startup is documented, but the required local replication is not complete until the code version, measured ATE/RPE, RViz capture, trajectory plot, and screen recording are added.
+OpenVINS and VINS-Fusion both combine image geometry with high-rate IMU measurements, but their back ends differ: OpenVINS is an EKF/MSCKF platform, while VINS-Fusion optimizes a sliding-window factor graph. The published EuRoC comparison shows trade-offs on a single sequence and lower average ATE for OpenVINS in the reported stereo VIO comparison. The ROS 2 desktop container startup and partial low-memory build recovery are documented. The required local replication remains incomplete: `ov_msckf` must be built, the dataset run, metrics computed, and RViz/trajectory evidence recorded.
 
 ## References
 
@@ -173,7 +180,7 @@ OpenVINS and VINS-Fusion both combine image geometry with high-rate IMU measurem
 [4] RPNG, “OpenVINS Simple Tutorial (ROS 2 / EuRoC),” [documentation](https://docs.openvins.com/gs-tutorial.html).  
 [5] RPNG, “OpenVINS,” [source repository](https://github.com/rpng/open_vins).  
 [6] Y. Fu, “vins_fusion_ros2,” [ROS 2 adaptation and EuRoC configuration](https://github.com/yangfuyuan/vins_fusion_ros2).  
-[7] M. Burri *et al*., “The EuRoC micro aerial vehicle datasets,” *International Journal of Robotics Research*, vol. 35, no. 10, pp. 1157–1163, 2016. [Dataset](https://projects.asl.ethz.ch/datasets/doku.php?id=kmavvisualinertialdatasets).  
+[7] M. Burri *et al*., “The EuRoC micro aerial vehicle datasets,” *International Journal of Robotics Research*, vol. 35, no. 10, pp. 1157–1163, 2016. [ETH ASL dataset page](https://projects.asl.ethz.ch/datasets/euroc-mav/); [official ETH Research Collection record and downloads](https://doi.org/10.3929/ethz-b-000690084).  
 [8] M. Grupp, “evo: Python package for the evaluation of odometry and SLAM,” [source repository](https://github.com/MichaelGrupp/evo).
 
 ## Appendix A — Handheld camera experiment
