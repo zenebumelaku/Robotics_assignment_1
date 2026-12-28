@@ -1,6 +1,6 @@
 # EuRoC V1_01_easy run artifacts
 
-The estimate below is a completed but failed OpenVINS replay. It is retained so the divergence and reported metrics can be independently inspected; it is not a valid benchmark result.
+The estimate below is a complete replay with a negative accuracy result. It is retained so the divergence and reported metrics can be independently inspected; it is not presented as a valid benchmark result.
 
 ## Run configuration
 

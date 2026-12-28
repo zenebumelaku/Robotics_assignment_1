@@ -4,7 +4,7 @@
 require "cgi"
 
 source_path = ARGV[0] || "assignment-1-report.md"
-pdf_path = ARGV[1] || "assignment-1-report-draft.pdf"
+pdf_path = ARGV[1] || "assignment-1-report.pdf"
 lines = File.readlines(source_path, encoding: "UTF-8", chomp: true)
 output = []
 

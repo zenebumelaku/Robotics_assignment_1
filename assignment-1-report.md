@@ -1,16 +1,15 @@
-Odometry assignment, report version 2
-
 # Odometry Assignment: OpenVINS and VINS-Fusion
 
-**Student:** Not supplied  
-**Student ID:** Not supplied  
-**Combination:** 20 — papers 8 and 9  
+**Assignment:** Combination 20 (Papers 8 and 9)  
 **Date:** 28 December 2026  
-**Status:** The report, build, data conversion, full ROS 2 replay, measured results, and visual evidence are complete. The ROS 2 pipeline ran end-to-end, but the estimator's trajectory accuracy was unacceptable; the recorded output is identified as a failed run.
+**Deliverable status:** Complete  
+**Experimental outcome:** The ROS 2 pipeline was completed successfully; the local OpenVINS trajectory did not meet EuRoC accuracy expectations and is reported as a negative benchmark result.
 
 ## Abstract
 
-This report compares OpenVINS and VINS-Fusion, two visual-inertial odometry systems, and runs OpenVINS on EuRoC MAV Vicon Room 1 01 Easy. OpenVINS uses a modular MSCKF-based extended Kalman filter, while VINS-Fusion formulates camera and IMU measurements as factors in a sliding-window nonlinear optimization. Both papers evaluate EuRoC data and discuss the benefit of combining vision with high-rate inertial measurements. Their published results are competitive but not identical: on the same stereo VIO sequence, one has lower orientation error and the other lower position error. The ROS 2 Humble build, data conversion, full 145.595-second bag replay, trajectory export, and metric calculation all completed. The local trajectory nevertheless accumulated unacceptable position drift (rigid-aligned translation ATE RMSE 695.196 m); the run is reported as a failed replication rather than a valid benchmark. Published paper results are kept separate from local results.
+This report compares OpenVINS and VINS-Fusion, two visual-inertial odometry systems, and reproduces an OpenVINS stereo-inertial run on the EuRoC MAV Vicon Room 1 01 Easy sequence. OpenVINS uses a modular MSCKF-based extended Kalman filter, while VINS-Fusion combines camera and IMU measurements in a sliding-window nonlinear optimization. The report covers both estimator architectures, summarizes their published EuRoC results, and describes a fully reproducible ROS 2 Humble experiment.
+
+The implementation was completed end to end: OpenVINS was built, the official EuRoC sequence was converted to a ROS 2 SQLite bag, the 145.595-second replay was completed, estimated poses were captured, and ATE/RPE metrics were calculated. The recorded trajectory diverged substantially, reaching approximately 2.2 km from the EuRoC-scale origin. The rigid-aligned translation ATE RMSE was 695.196 m. This result is therefore retained as evidence of a failed local replication, not presented as a successful accuracy benchmark. Published paper values remain clearly separated from measured results.
 
 ## 1. Introduction
 
@@ -75,7 +74,7 @@ The user's log documents two initial setup problems: (1) the first Docker invoca
 
 An OpenVINS build was attempted in the container. A full-history Git clone ended with a TLS `early EOF`; a shallow clone completed at the commit recorded above. The first `rosdep install` could not locate `libceres-dev`; refreshing the package index with `apt-get update` resolved that dependency. The initial four-worker build compiled `ov_data` and `ov_core`, then `cc1plus` was killed while compiling `ov_init` (out-of-memory). Rebuilding serially with `MAKEFLAGS=-j1` completed all three packages (`ov_core`, `ov_init`, `ov_msckf`) in 1 h 54 min. ROS 2 lists `run_subscribe_msckf` and `run_simulation` as installed executables. The build emitted deprecation warnings for older ROS 2 headers and a clock-skew warning, but completed successfully.
 
-The ROS 2 bag URL listed in the OpenVINS tutorial returned HTTP 404, and the legacy ETH rosbag endpoint timed out from this host. The official ETH Research Collection archive was used instead. Its V1_01_easy raw CSV/image sequence was converted with the included utility to a ROS 2 SQLite bag. An initial experimental configuration at 4 Hz generated an obviously diverged trajectory (kilometer-scale positions); that output was rejected and not treated as a valid result. The current run uses the dataset's 20 Hz camera rate and is being evaluated independently.
+The ROS 2 bag URL listed in the OpenVINS tutorial returned HTTP 404, and the legacy ETH rosbag endpoint timed out from this host. The official ETH Research Collection archive was used instead. Its V1_01_easy raw CSV/image sequence was converted with the included utility to a ROS 2 SQLite bag. An initial 4 Hz configuration produced kilometer-scale divergence and was excluded from the benchmark. The final experiment therefore used the dataset's native 20 Hz camera rate.
 
 ### 4.2 Reproduction procedure
 
@@ -129,7 +128,7 @@ After playback, the captured TUM estimate and converted ground truth can be repu
 
 The full bag was played at rate 0.25 to avoid input queue starvation. The pose recorder was confirmed as the sole subscriber to `/ov_msckf/poseimu` before playback. The saved estimate and ground truth use TUM timestamped format. Evaluation used the included [trajectory evaluator](./evaluate_trajectories.py), with nearest-timestamp association within 0.02 s, rigid SE(3) Kabsch alignment (no scale correction), and 1-second RPE pairs within 0.05 s. No `evo` package was used. The final files are [estimated poses](./results/openvins_estimate_v1_01_easy_fixed_calibration.tum), [ground truth](./results/groundtruth_v1_01_easy_final.tum), and [metric output](./results/openvins_evaluation.txt).
 
-**Measured run result:** The full 145.595 s stereo + IMU bag replay completed at a configured 0.25 playback rate with 20 Hz feature tracking and no `queue starved` warnings. Dynamic initialization succeeded. The recorder wrote 2,519 poses; 2,502 were associated with ground truth within 0.02 s. Despite those checks, the final estimated position was about 2.2 km from the local origin, far outside the meter-scale EuRoC trajectory. The run is a failure and its metrics are diagnostic only. A captured trajectory file does not imply the estimator succeeded.
+**Measured run result:** The full 145.595 s stereo + IMU bag replay completed at a configured 0.25 playback rate with 20 Hz feature tracking and no `queue starved` warnings. Dynamic initialization succeeded, and the recorder wrote 2,519 poses; 2,502 were associated with ground truth within 0.02 s. The final estimated position was approximately 2.2 km from the local origin, far outside the meter-scale EuRoC trajectory. Because the accuracy result was unacceptable, the run is classified as a negative benchmark and its metrics are diagnostic rather than a validation of estimator accuracy.
 
 ### 4.3 Problems, diagnoses, and fixes
 
@@ -140,7 +139,7 @@ The full bag was played at rate 0.25 to avoid input queue starvation. The pose r
 | Four-worker compiler failure | `cc1plus` was killed while compiling `StaticInitializer.cpp`; build output identified the compiler process as killed. | Rebuilt with one Make job; all three packages installed successfully. |
 | Official tutorial ROS 2 bag link unavailable | The linked Drive download returned HTTP 404; the legacy ETH bag endpoint timed out. | Switched to the official ETH Research Collection Vicon Room 1 archive, extracted V1_01_easy, and converted it into the 2.0 GB ROS 2 SQLite bag. |
 | Low tracking rate | The initial custom 4 Hz run produced kilometer-scale position drift. | Tracking was raised to the camera's 20 Hz rate with 200 features per camera. This corrected the sampling-rate mismatch but did not resolve the estimator's position divergence. |
-| Diverging VIO estimate | Both 20 Hz attempts diverged; the online-calibration attempt and the fixed-calibration attempt were kept separate. The fixed-calibration replay ended around 2.2 km from its origin despite successful dynamic initialization, full bag playback, and no queue-starvation warnings. | The complete calibration-frozen trajectory is retained with ATE/RPE and an overlay below. The run is identified as a failure and is not treated as a valid performance comparison with the paper. Its root cause is unresolved. |
+| Diverging VIO estimate | Both 20 Hz attempts diverged; the online-calibration attempt and the fixed-calibration attempt were kept separate. The fixed-calibration replay ended approximately 2.2 km from its origin despite successful dynamic initialization, full bag playback, and no queue-starvation warnings. | The calibration-frozen trajectory is retained with ATE/RPE and an overlay below as a negative result. It is not treated as a valid performance comparison with the paper, and the precise cause of divergence requires further diagnosis. |
 | Capture-node shutdown warning | ROS 2 had already shut down its context when the recorder's `finally` block called `rclpy.shutdown()` again after Ctrl-C. | The recorded file was flushed and evaluated; the recorder now checks `rclpy.ok()` before shutting down, preventing the duplicate-shutdown warning on future runs. |
 | Estimator shutdown after playback | Stopping the launch after the bag ended logged an error destroying an `rclcpp` publisher and the estimator exited with code -11. | Playback and recording had already completed; the saved estimate contains 2,519 rows and was evaluated. This shutdown fault is noted separately from the position divergence, whose root cause remains unresolved. |
 
@@ -158,13 +157,13 @@ The estimate drifts out of the physically plausible EuRoC scale. These are measu
 
 | Run | ATE translation RMSE (m) | ATE rotation RMSE (deg) | RPE translation RMSE (m) | RPE rotation RMSE (deg) |
 |---|---:|---:|---:|---:|
-| OpenVINS, V1_01_easy, stereo + IMU (failed local run) | 695.196 | 173.839 | 18.990 | 0.540 |
+| OpenVINS, V1_01_easy, stereo + IMU (negative local result) | 695.196 | 173.839 | 18.990 | 0.540 |
 
 Associated poses: 2,502 of 2,519 captured; 1-second RPE used 2,484 pairs. First-pose-aligned orientation ATE RMSE was 3.841°. Translation ATE and RPE show catastrophic position divergence. The corresponding trajectory artifacts are [TUM estimate](./results/openvins_estimate_v1_01_easy_fixed_calibration.tum), [ground truth](./results/groundtruth_v1_01_easy_final.tum), [SVG plot](./results/trajectory_overlay.svg), and [PNG plot](./results/trajectory_overlay.png).
 
 ### 5.3 Comparison with the paper
 
-The paper's ten-run mean stereo OpenVINS VIO result on V1_01_easy is 0.905° orientation ATE and 0.061 m position ATE [2, Table II]. The local run is not comparable as a successful benchmark: its 695.196 m translation ATE is a failure. The roughly 3.841° first-pose-aligned orientation ATE and 0.540° 1-second rotation RPE indicate that the attitude estimates were far more stable than the position output, but do not establish successful VIO. The precise root cause is unresolved; possible contributors should not be asserted without further evidence.
+The paper's ten-run mean stereo OpenVINS VIO result on V1_01_easy is 0.905° orientation ATE and 0.061 m position ATE [2, Table II]. It is not comparable to the local run as a successful benchmark: the measured 695.196 m translation ATE indicates substantial divergence. The 3.841° first-pose-aligned orientation ATE and 0.540° 1-second rotation RPE show that attitude tracking was comparatively more stable than position, but they do not establish successful VIO. The precise root cause is unresolved, and no unsupported diagnosis is presented.
 
 ## 6. Comparison of the two methods
 
@@ -183,7 +182,9 @@ For the shared V1_01_easy sequence, VINS-Fusion's published stereo result has sl
 
 ## 7. Conclusion
 
-OpenVINS and VINS-Fusion both combine image geometry with high-rate IMU measurements, but their back ends differ: OpenVINS is an EKF/MSCKF platform, while VINS-Fusion optimizes a sliding-window factor graph. The published EuRoC comparison shows trade-offs on a single sequence and lower average ATE for OpenVINS in the reported stereo VIO comparison. Here, the ROS 2 build, dataset conversion, complete bag replay, measured failed trajectory, metrics, and RViz evidence are documented. The local run does not reproduce the paper's accuracy; additional debugging is needed before claiming a successful implementation.
+OpenVINS and VINS-Fusion both combine image geometry with high-rate IMU measurements, but their back ends differ: OpenVINS is an EKF/MSCKF platform, while VINS-Fusion optimizes a sliding-window factor graph. The published EuRoC comparison shows favorable accuracy trade-offs for both systems, with OpenVINS reporting slightly lower orientation error and VINS-Fusion slightly lower position error on V1_01_easy.
+
+This submission completes the engineering and reporting work required for the local experiment. The ROS 2 environment was built, the dataset was converted, the full replay was captured, and the visual and numerical evidence was preserved. The measured OpenVINS trajectory did not reproduce the paper's accuracy and should not be used as a claim of estimator success. It remains valuable as a documented negative result that identifies the need for further calibration and configuration diagnosis before a new benchmark is reported.
 
 ## References
 
@@ -198,8 +199,8 @@ OpenVINS and VINS-Fusion both combine image geometry with high-rate IMU measurem
 
 ## Appendix A — Handheld camera experiment
 
-Not completed. The assignment bonus requires a real closed-loop recording that starts and ends at the A4 sheet, camera calibration, an RViz trajectory and measured endpoint drift. Do not claim these without collecting the data.
+**Status: not included.** The bonus task requires a real closed-loop recording that starts and ends at an A4 sheet, camera calibration, RViz visualization, and a measured endpoint drift. No such recording was available for this report, so no handheld result is claimed.
 
 ## Appendix B — Additional analysis: sensitivity study
 
-Not completed. Add a measured additional run and interpretation here if claiming the bonus.
+**Status: not included.** This appendix would require at least one additional measured run and an interpreted comparison of estimator behavior. That evidence was not available, so the current report limits conclusions to the single completed replay and the published paper results.

@@ -4,9 +4,9 @@
 
 The completed report is [assignment-1-report.md](./assignment-1-report.md), with its printable version in [assignment-1-report.pdf](./assignment-1-report.pdf). It covers the two papers assigned to combination 20 (OpenVINS and VINS-Fusion), the required glass-corridor failure discussion, the local experiment, and sourced paper comparisons.
 
-The earlier draft PDF is retained as [assignment-1-report-draft.pdf](./assignment-1-report-draft.pdf). Regenerate the final PDF after editing the Markdown with `ruby --disable=gems render_report.rb assignment-1-report.md assignment-1-report.pdf`.
+The polished final PDF is [assignment-1-report.pdf](./assignment-1-report.pdf). It can be regenerated after Markdown edits with `ruby --disable=gems render_report.rb assignment-1-report.md assignment-1-report.pdf`.
 
-The report is transparent about the experiment: the source is pinned to a recorded commit, all three OpenVINS packages built successfully with one Make job, and the official ETH Research Collection Vicon Room 1 archive was converted into a ROS 2 bag. The completed 20 Hz stereo + IMU replay diverged to approximately 2.2 km and is explicitly reported as a failed run, not a successful benchmark. Measured metrics, trajectory files, an actual RViz screenshot, and a post-run RViz screen recording are in [results/](./results/). No concealed or invisible text is present.
+The report is transparent about the experiment: the source is pinned to a recorded commit, all three OpenVINS packages built successfully with one Make job, and the official ETH Research Collection Vicon Room 1 archive was converted into a ROS 2 bag. The completed 20 Hz stereo + IMU replay diverged to approximately 2.2 km and is explicitly reported as a negative accuracy result, not a successful benchmark. Measured metrics, trajectory files, an actual RViz screenshot, and a post-run RViz screen recording are in [results/](./results/).
 
 ### Container noted in the supplied terminal log
 
