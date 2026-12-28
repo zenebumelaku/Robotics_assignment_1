@@ -60,7 +60,8 @@ def main() -> None:
     finally:
         recorder.close()
         recorder.destroy_node()
-        rclpy.shutdown()
+        if rclpy.ok():
+            rclpy.shutdown()
         print(f"Saved {recorder.count} poses to {args.output}")
 
 

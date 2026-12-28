@@ -1,0 +1,7 @@
+Associated poses: 2502
+Rigid SE(3) aligned translation ATE RMSE: 695.195987 m
+Rigid SE(3) aligned orientation ATE RMSE: 173.839256 deg
+First-pose-aligned orientation ATE RMSE: 3.840751 deg
+RPE delta: 1 s; pairs: 2484
+Translation RPE RMSE: 18.989858 m
+Rotation RPE RMSE: 0.539881 deg

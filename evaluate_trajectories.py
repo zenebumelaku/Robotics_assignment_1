@@ -149,6 +149,16 @@ def main():
     orientation_errors = np.asarray(
         [angle_between(a[4:8], b[4:8]) for a, b in zip(reference, aligned)]
     )
+    # Report a separate orientation-only gauge alignment as well. If a position
+    # trajectory has diverged, the positional Horn rotation can be meaningless
+    # for interpreting the independently observed attitude estimates.
+    q_orientation_align = qmul(reference[0, 4:8], qinv(estimate[0, 4:8]))
+    orientation_aligned = np.asarray(
+        [qmul(q_orientation_align, q) for q in estimate[:, 4:8]]
+    )
+    orientation_only_errors = np.asarray(
+        [angle_between(a[4:8], q) for a, q in zip(reference, orientation_aligned)]
+    )
     pairs = one_second_pairs(reference[:, 0], args.delta_seconds, args.rpe_tolerance)
     translation_rpe = []
     rotation_rpe = []
@@ -171,6 +181,7 @@ def main():
     print(f"Associated poses: {len(reference)}")
     print(f"Rigid SE(3) aligned translation ATE RMSE: {np.sqrt(np.mean(position_errors**2)):.6f} m")
     print(f"Rigid SE(3) aligned orientation ATE RMSE: {math.degrees(np.sqrt(np.mean(orientation_errors**2))):.6f} deg")
+    print(f"First-pose-aligned orientation ATE RMSE: {math.degrees(np.sqrt(np.mean(orientation_only_errors**2))):.6f} deg")
     print(f"RPE delta: {args.delta_seconds:g} s; pairs: {len(pairs)}")
     print(f"Translation RPE RMSE: {np.sqrt(np.mean(np.square(translation_rpe))):.6f} m")
     print(f"Rotation RPE RMSE: {math.degrees(np.sqrt(np.mean(np.square(rotation_rpe)))):.6f} deg")
