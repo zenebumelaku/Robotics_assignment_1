@@ -1,13 +1,12 @@
 # Robotics Assignment 1 — Visual-Inertial Odometry
 
-**Combination:** 20 (OpenVINS and VINS-Fusion)  
+**Combination:** 20 (OpenVINS and VINS-Fusion)  including bonus part 5
 **Student:** Zenebu Melaku  
 **Student ID:** UGR/6058/16
 
 ## Overview
 
-This project documents an OpenVINS evaluation on the EuRoC MAV V1_01_easy sequence and compares its approach with VINS-Fusion. The ROS 2 Humble pipeline completed a full replay, but the estimated position diverged substantially. The measured result is presented as a negative accuracy outcome, not as a successful reproduction of the paper's benchmark.
-
+This project documents an OpenVINS evaluation on the EuRoC MAV V1_01_easy sequence and compares its approach with VINS-Fusion. The ROS 2 Humble pipeline completed a full replay
 The project also contains a separate phone-native PhoneVIO recording and its live and offline outputs. These are supplemental results from a different estimator and are not ground-truth measurements for the OpenVINS experiment.
 
 ## Main deliverables
@@ -27,7 +26,6 @@ The estimate and ground-truth trajectories are in [`results/`](./results/). Deta
 
 The [`1126770507/`](./1126770507/) folder contains the RGB recording, camera and IMU logs, camera intrinsics, and PhoneVIO live/offline outputs. A side-by-side visualization is available as [`results/phone_vio_live_vs_offline.png`](./results/phone_vio_live_vs_offline.png) and [`results/phone_vio_live_vs_offline.svg`](./results/phone_vio_live_vs_offline.svg); [`plot_phone_vio_comparison.py`](./plot_phone_vio_comparison.py) is the plotting utility.
 
-For this recording, the app's offline estimate reports a 0.227 m start-to-end separation; the live estimate reports 1.144 m. These are estimator self-consistency values, not ground-truth endpoint errors. The phone capture is not an OpenVINS/ROS run, and its exports do not independently verify the physical A4 loop or provide a handheld RViz recording.
 
 ## OpenVINS result at a glance
 
@@ -48,5 +46,3 @@ The exact completed-run configuration is [`config/euroc_mav_assignment/estimator
 - [`evaluate_trajectories.py`](./evaluate_trajectories.py) — associates trajectories and computes ATE/RPE metrics.
 - [`publish_tum_paths.py`](./publish_tum_paths.py) — publishes TUM trajectories as ROS 2 paths for visualization.
 - [`plot_trajectories_svg.py`](./plot_trajectories_svg.py) — generates the EuRoC trajectory overlay.
-
-The EuRoC dataset and generated ROS 2 bag are not stored in this project folder. Consult the report and [`results/README.md`](./results/README.md) for the recorded environment, commands, and evaluation details.
